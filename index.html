@@ -73,6 +73,10 @@
             </div>
             
             <div class="relative z-10 flex flex-wrap gap-2.5 w-full md:w-auto">
+                <button id="editor-lock-btn" onclick="onEditorLockClick()" class="flex-1 md:flex-none px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-2xl transition font-bold flex items-center justify-center gap-2 border border-amber-200 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span id="editor-lock-btn-label">解鎖編輯</span>
+                </button>
                 <button id="manage-members-btn" onclick="openMembersModal()" class="flex-1 md:flex-none px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-2xl transition font-bold flex items-center justify-center gap-2 border border-blue-200 text-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     <span id="manage-members-btn-label">管理名單</span>
@@ -91,15 +95,15 @@
         <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center bg-white rounded-2xl shadow-sm border border-slate-200/80 p-2 gap-3 no-print">
             <!-- 學期選擇 -->
             <div class="flex bg-slate-100/80 rounded-xl p-1 w-full sm:w-fit gap-1">
-                <button onclick="switchTerm(1)" id="term-btn-1" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all bg-blue-600 text-white shadow-sm">第 1 學期</button>
-                <button onclick="switchTerm(2)" id="term-btn-2" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50">第 2 學期</button>
-                <button onclick="switchTerm(3)" id="term-btn-3" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50">第 3 學期</button>
+                <button onclick="switchTerm(1)" id="term-btn-1" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all bg-blue-600 text-white shadow-sm">第 1 學期</button>
+                <button onclick="switchTerm(2)" id="term-btn-2" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50">第 2 學期</button>
+                <button onclick="switchTerm(3)" id="term-btn-3" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50">第 3 學期</button>
             </div>
 
             <!-- 視圖選擇 (修復切換 Bug) -->
             <div class="flex bg-slate-100/80 rounded-xl p-1 w-full sm:w-fit gap-1">
-                <button onclick="switchView('daily')" id="view-btn-daily" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all bg-white text-blue-900 shadow-sm border border-slate-200">每日排班</button>
-                <button onclick="switchView('matrix')" id="view-btn-matrix" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50">學期總表</button>
+                <button onclick="switchView('daily')" id="view-btn-daily" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all bg-white text-blue-900 shadow-sm border border-slate-200">每日排班</button>
+                <button onclick="switchView('matrix')" id="view-btn-matrix" class="flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50">學期總表</button>
             </div>
         </div>
 
@@ -113,12 +117,14 @@
                             <span class="p-2.5 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                             </span>
-                            <span id="term-title-text">第 1 學期 排班表 (10/12-11/2)</span>
+                            <span id="term-title-text">第 1 學期 (10/12-11/2) 排班表</span>
                         </h2>
                         <div class="flex items-center gap-2">
                             <span id="date-count-badge" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-full border border-slate-200">載入中...</span>
                         </div>
                     </div>
+
+                    <div id="schedule-lock-banner" class="mb-5 px-4 py-3 rounded-2xl border text-xs md:text-sm font-semibold bg-amber-50 border-amber-200 text-amber-900 no-print">當值人手已鎖定，避免私下更改。可以查看排班及新增扣時；更改當值需要密碼。</div>
 
                     <!-- 每日檢視容器 -->
                     <div id="daily-view-container" class="space-y-5"></div>
@@ -224,6 +230,7 @@
                 <div class="p-4 bg-blue-50 border border-blue-100 rounded-2xl text-xs text-blue-800 space-y-1">
                     <p class="font-bold">匯出 JSON 備份檔</p>
                     <p>您可以下載整個系統的當值紀錄與成員名單，隨時匯入復原。</p>
+                    <p id="backup-lock-note" class="text-amber-800 font-semibold pt-1">未解鎖時不能匯入備份，以免覆寫當值人手。</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -232,7 +239,7 @@
                         下載 JSON 備份
                     </button>
 
-                    <label class="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl font-bold text-slate-800 text-sm flex flex-col items-center gap-2 transition cursor-pointer">
+                    <label onclick="return guardImportClick(event)" class="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl font-bold text-slate-800 text-sm flex flex-col items-center gap-2 transition cursor-pointer">
                         <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         匯入 JSON 備份
                         <input type="file" id="import-file-input" accept=".json" onchange="importJSONBackup(event)" class="hidden">
@@ -243,6 +250,31 @@
             <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex justify-end">
                 <button onclick="closeBackupModal()" class="px-5 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold text-sm">關閉</button>
             </div>
+        </div>
+    </div>
+
+    <!-- 排班編輯密碼 -->
+    <div id="editor-password-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col border border-slate-200">
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    解鎖排班編輯
+                </h2>
+                <button onclick="closeEditorPasswordModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
+            </div>
+            <form class="p-6 space-y-4" onsubmit="event.preventDefault(); submitEditorPassword();">
+                <p class="text-sm text-slate-600 leading-relaxed">第一及第二學期的當值人手已鎖定，第三學期尚未排班。知道密碼的人可以更改當值；其他人只可以查看及新增扣時。</p>
+                <div>
+                    <label for="editor-password-input" class="block text-xs font-bold text-slate-500 mb-1.5">編輯密碼</label>
+                    <input id="editor-password-input" type="password" autocomplete="off" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none" placeholder="請輸入密碼">
+                </div>
+                <p id="editor-password-error" class="hidden text-xs font-bold text-rose-600">密碼不正確，請再試一次。</p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeEditorPasswordModal()" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 font-bold text-sm">取消</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl transition font-bold text-sm shadow-sm">解鎖</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -258,10 +290,29 @@
             members: DEFAULT_MEMBERS,
             membersLocked: false,
             records: {},
-            isCloudReady: false
+            isCloudReady: false,
+            editorUnlocked: false
         };
 
         const state = window.state;
+        const EDITOR_PASSWORD = "Nexus2027";
+
+        function loadEditorUnlock() {
+            try {
+                state.editorUnlocked = sessionStorage.getItem('su_editor_unlocked') === '1';
+            } catch (e) {
+                state.editorUnlocked = false;
+            }
+        }
+
+        function persistEditorUnlock() {
+            try {
+                if (state.editorUnlocked) sessionStorage.setItem('su_editor_unlocked', '1');
+                else sessionStorage.removeItem('su_editor_unlocked');
+            } catch (e) {}
+        }
+
+        loadEditorUnlock();
 
         function initCloudSync() {
             const db = window.firebaseDb;
@@ -424,8 +475,10 @@
         }
 
         function updateMembersLockUI() {
-            const locked = !!state.membersLocked;
+            const editorLocked = !state.editorUnlocked;
+            const locked = editorLocked || !!state.membersLocked;
             const banner = document.getElementById('members-lock-banner');
+            const bannerText = document.getElementById('members-lock-banner-text');
             const toggleBtn = document.getElementById('members-lock-toggle');
             const saveBtn = document.getElementById('members-save-btn');
             const resetBtn = document.getElementById('members-reset-btn');
@@ -435,9 +488,21 @@
                     ? "mx-5 mt-4 px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 bg-amber-50 border-amber-200 text-amber-800"
                     : "hidden mx-5 mt-4 px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2";
             }
+            if (bannerText) {
+                bannerText.textContent = editorLocked
+                    ? "排班編輯已鎖定。可以查看名單；更改姓名、鎖定或重置需要密碼。"
+                    : "名單已鎖定，姓名不可更改。如需修改請先解除鎖定。";
+            }
 
             if (toggleBtn) {
-                if (locked) {
+                toggleBtn.disabled = editorLocked;
+                if (editorLocked) {
+                    toggleBtn.className = "px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed";
+                    toggleBtn.innerHTML = `
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        需先解鎖編輯
+                    `;
+                } else if (state.membersLocked) {
                     toggleBtn.className = "px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100";
                     toggleBtn.innerHTML = `
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -480,19 +545,165 @@
                 const btn = document.getElementById(`term-btn-${i}`);
                 if (btn) {
                     if (i === term) {
-                        btn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all bg-blue-600 text-white shadow-sm";
+                        btn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all bg-blue-600 text-white shadow-sm";
                     } else {
-                        btn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50";
+                        btn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50";
                     }
                 }
             }
-            
+
             const desc = term === 1 ? "第 1 學期 (10/12-11/2)" : (term === 2 ? "第 2 學期 (11/23-2/22)" : "第 3 學期 (3/15-6/3)");
             const titleEl = document.getElementById('term-title-text');
             if (titleEl) titleEl.innerText = `${desc} 排班表`;
-            
+
             render();
         }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function termHasAssignees(termDates) {
+            return termDates.some(item => {
+                const rec = state.records[item.date];
+                if (!rec) return false;
+                return [].concat(rec.lunch || [], rec.afterSchool || []).some(name => String(name || '').trim());
+            });
+        }
+
+        function refreshEditorLockButton() {
+            const btn = document.getElementById('editor-lock-btn');
+            const label = document.getElementById('editor-lock-btn-label');
+            if (!btn || !label) return;
+            const icon = btn.querySelector('svg');
+            if (state.editorUnlocked) {
+                btn.className = "flex-1 md:flex-none px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-2xl transition font-bold flex items-center justify-center gap-2 border border-emerald-200 text-sm";
+                label.textContent = "重新鎖定";
+                if (icon) icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>';
+            } else {
+                btn.className = "flex-1 md:flex-none px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-2xl transition font-bold flex items-center justify-center gap-2 border border-amber-200 text-sm";
+                label.textContent = "解鎖編輯";
+                if (icon) icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
+            }
+        }
+
+        function updateScheduleLockBanner(termDates) {
+            const el = document.getElementById('schedule-lock-banner');
+            if (!el) return;
+            if (state.editorUnlocked) {
+                el.className = "mb-5 px-4 py-3 rounded-2xl border text-xs md:text-sm font-semibold bg-emerald-50 border-emerald-200 text-emerald-800 no-print";
+                el.textContent = "編輯模式已開啟，可以更改當值人手。關閉此分頁後會重新鎖定。";
+                return;
+            }
+            el.className = "mb-5 px-4 py-3 rounded-2xl border text-xs md:text-sm font-semibold bg-amber-50 border-amber-200 text-amber-900 no-print";
+            if (state.currentTerm === 3 && !termHasAssignees(termDates)) {
+                el.textContent = "第三學期尚未排班。目前只可以查看及新增扣時；安排或更改當值需要密碼。";
+            } else {
+                el.textContent = "當值人手已鎖定，避免私下更改。可以查看排班及新增扣時；更改當值需要密碼。";
+            }
+        }
+
+        function updateBackupLockNote() {
+            const note = document.getElementById('backup-lock-note');
+            if (!note) return;
+            if (state.editorUnlocked) {
+                note.textContent = "編輯模式已開啟，可以匯入備份並覆寫當值紀錄。";
+                note.className = "text-emerald-800 font-semibold pt-1";
+            } else {
+                note.textContent = "未解鎖時不能匯入備份，以免覆寫當值人手。";
+                note.className = "text-amber-800 font-semibold pt-1";
+            }
+        }
+
+        function assigneeReadOnly(value, tone, compact) {
+            const name = String(value || '').trim();
+            const toneClass = tone === 'indigo'
+                ? 'bg-indigo-50/80 text-indigo-900 border-indigo-100'
+                : 'bg-blue-50/80 text-blue-900 border-blue-100';
+            const label = name
+                ? escapeHtml(name)
+                : '<span class="text-slate-400 font-medium">未排班</span>';
+            const pad = compact
+                ? 'rounded-lg px-2 py-1.5 min-h-[32px]'
+                : 'rounded-xl px-2.5 py-2.5 min-h-[42px]';
+            return `<div class="w-full border text-xs md:text-sm font-semibold flex items-center ${pad} ${toneClass}">${label}</div>`;
+        }
+
+        function assigneeControl(dateStr, type, index, value, tone, compact) {
+            if (!state.editorUnlocked) return assigneeReadOnly(value, tone, compact);
+            const ring = tone === 'indigo'
+                ? (compact
+                    ? 'bg-indigo-50/60 text-indigo-900 focus:ring-indigo-300'
+                    : 'bg-white text-slate-800 border border-slate-200 hover:border-indigo-400 focus:ring-2 focus:ring-indigo-100')
+                : (compact
+                    ? 'bg-blue-50/60 text-blue-900 focus:ring-blue-300'
+                    : 'bg-white text-slate-800 border border-slate-200 hover:border-blue-400 focus:ring-2 focus:ring-blue-100');
+            const size = compact
+                ? 'w-full border-0 rounded-lg p-1.5 text-xs font-bold focus:ring-1 outline-none cursor-pointer'
+                : 'w-full rounded-xl p-2.5 text-xs md:text-sm font-semibold outline-none transition cursor-pointer';
+            return `<select onchange="updateAssignee('${dateStr}', '${type}', ${index}, this.value)" class="${size} ${ring}">${buildSelectOptions(value)}</select>`;
+        }
+
+        window.openEditorPasswordModal = function() {
+            const modal = document.getElementById('editor-password-modal');
+            const input = document.getElementById('editor-password-input');
+            const error = document.getElementById('editor-password-error');
+            if (error) error.classList.add('hidden');
+            if (input) input.value = '';
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => { if (input) input.focus(); }, 40);
+        };
+
+        window.closeEditorPasswordModal = function() {
+            const modal = document.getElementById('editor-password-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.submitEditorPassword = function() {
+            const input = document.getElementById('editor-password-input');
+            const error = document.getElementById('editor-password-error');
+            const value = input ? input.value.trim() : '';
+            if (value !== EDITOR_PASSWORD) {
+                if (error) error.classList.remove('hidden');
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+                return;
+            }
+            state.editorUnlocked = true;
+            persistEditorUnlock();
+            closeEditorPasswordModal();
+            render();
+            const membersModal = document.getElementById('members-modal');
+            if (membersModal && !membersModal.classList.contains('hidden')) updateMembersLockUI();
+        };
+
+        window.onEditorLockClick = function() {
+            if (state.editorUnlocked) {
+                state.editorUnlocked = false;
+                persistEditorUnlock();
+                render();
+                const membersModal = document.getElementById('members-modal');
+                if (membersModal && !membersModal.classList.contains('hidden')) updateMembersLockUI();
+                return;
+            }
+            openEditorPasswordModal();
+        };
+
+        window.guardImportClick = function(event) {
+            if (state.editorUnlocked) return true;
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            openEditorPasswordModal();
+            return false;
+        };
 
         // 修復: switchView 完全解決 TypeError 並順暢切換
         function switchView(view) {
@@ -504,13 +715,13 @@
             const matrixContainer = document.getElementById('matrix-view-container');
 
             if (view === 'daily') {
-                if (dailyBtn) dailyBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all bg-white text-blue-900 shadow-sm border border-slate-200";
-                if (matrixBtn) matrixBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50";
+                if (dailyBtn) dailyBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all bg-white text-blue-900 shadow-sm border border-slate-200";
+                if (matrixBtn) matrixBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50";
                 if (dailyContainer) dailyContainer.classList.remove('hidden');
                 if (matrixContainer) matrixContainer.classList.add('hidden');
             } else {
-                if (matrixBtn) matrixBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all bg-white text-blue-900 shadow-sm border border-slate-200";
-                if (dailyBtn) dailyBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50";
+                if (matrixBtn) matrixBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all bg-white text-blue-900 shadow-sm border border-slate-200";
+                if (dailyBtn) dailyBtn.className = "flex-1 sm:px-5 py-2 text-xs md:text-sm font-bold whitespace-nowrap rounded-lg transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-200/50";
                 if (matrixContainer) matrixContainer.classList.remove('hidden');
                 if (dailyContainer) dailyContainer.classList.add('hidden');
             }
@@ -542,6 +753,10 @@
             if (manageLabel) {
                 manageLabel.innerText = state.membersLocked ? "管理名單（已鎖定）" : "管理名單";
             }
+
+            refreshEditorLockButton();
+            updateScheduleLockBanner(termDates);
+            updateBackupLockNote();
 
             if (state.currentView === 'daily') {
                 renderDailyView(termDates);
@@ -581,14 +796,17 @@
                 let remarksHtml = '';
                 if (rec.remarks && rec.remarks.length > 0) {
                     rec.remarks.forEach(rem => {
+                        const deleteBtn = state.editorUnlocked
+                            ? `<button onclick="deleteRemark('${dateStr}', '${rem.id}')" class="text-rose-400 hover:text-rose-600 font-bold px-1.5 text-base transition" title="刪除扣時">&times;</button>`
+                            : '';
                         remarksHtml += `
                             <div class="flex justify-between items-center bg-rose-50 p-3 rounded-xl border border-rose-100 text-xs md:text-sm">
                                 <div class="flex items-center gap-2.5 flex-wrap">
-                                    <span class="font-bold text-rose-900">${rem.member}</span>
-                                    <span class="text-rose-600 font-bold bg-white px-2 py-0.5 rounded border border-rose-200 shadow-2xs">-${rem.hours}h</span>
-                                    <span class="text-rose-600/80 text-xs border-l border-rose-200 pl-2.5">${rem.reason || "扣時紀錄"}</span>
+                                    <span class="font-bold text-rose-900">${escapeHtml(rem.member)}</span>
+                                    <span class="text-rose-600 font-bold bg-white px-2 py-0.5 rounded border border-rose-200 shadow-2xs">-${escapeHtml(rem.hours)}h</span>
+                                    <span class="text-rose-600/80 text-xs border-l border-rose-200 pl-2.5">${escapeHtml(rem.reason || "扣時紀錄")}</span>
                                 </div>
-                                <button onclick="deleteRemark('${dateStr}', '${rem.id}')" class="text-rose-400 hover:text-rose-600 font-bold px-1.5 text-base transition">&times;</button>
+                                ${deleteBtn}
                             </div>
                         `;
                     });
@@ -611,12 +829,8 @@
                                 <span class="text-slate-400 text-xs">1:05 - 1:30</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2.5">
-                                <select onchange="updateAssignee('${dateStr}', 'lunch', 0, this.value)" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs md:text-sm font-semibold text-slate-800 bg-white hover:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none transition cursor-pointer">
-                                    ${buildSelectOptions(rec.lunch?.[0])}
-                                </select>
-                                <select onchange="updateAssignee('${dateStr}', 'lunch', 1, this.value)" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs md:text-sm font-semibold text-slate-800 bg-white hover:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none transition cursor-pointer">
-                                    ${buildSelectOptions(rec.lunch?.[1])}
-                                </select>
+                                ${assigneeControl(dateStr, 'lunch', 0, rec.lunch?.[0], 'blue', false)}
+                                ${assigneeControl(dateStr, 'lunch', 1, rec.lunch?.[1], 'blue', false)}
                             </div>
                         </div>
 
@@ -627,12 +841,8 @@
                                 <span class="text-slate-400 text-xs">4:05 - 5:00</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2.5">
-                                <select onchange="updateAssignee('${dateStr}', 'afterSchool', 0, this.value)" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs md:text-sm font-semibold text-slate-800 bg-white hover:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none transition cursor-pointer">
-                                    ${buildSelectOptions(rec.afterSchool?.[0])}
-                                </select>
-                                <select onchange="updateAssignee('${dateStr}', 'afterSchool', 1, this.value)" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs md:text-sm font-semibold text-slate-800 bg-white hover:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none transition cursor-pointer">
-                                    ${buildSelectOptions(rec.afterSchool?.[1])}
-                                </select>
+                                ${assigneeControl(dateStr, 'afterSchool', 0, rec.afterSchool?.[0], 'indigo', false)}
+                                ${assigneeControl(dateStr, 'afterSchool', 1, rec.afterSchool?.[1], 'indigo', false)}
                             </div>
                         </div>
                     </div>
@@ -697,24 +907,16 @@
                             ${dateStr} <span class="text-xs font-bold text-blue-600 bg-white px-1.5 py-0.5 rounded ml-1 border border-slate-200 shadow-2xs">${dayOfWeek}</span>
                         </td>
                         <td class="p-2 border-r border-slate-100">
-                            <select onchange="updateAssignee('${dateStr}', 'lunch', 0, this.value)" class="w-full border-0 bg-blue-50/60 rounded-lg p-1.5 text-xs font-bold text-blue-900 focus:ring-1 focus:ring-blue-300">
-                                ${buildSelectOptions(rec.lunch?.[0])}
-                            </select>
+                            ${assigneeControl(dateStr, 'lunch', 0, rec.lunch?.[0], 'blue', true)}
                         </td>
                         <td class="p-2 border-r border-slate-100">
-                            <select onchange="updateAssignee('${dateStr}', 'lunch', 1, this.value)" class="w-full border-0 bg-blue-50/60 rounded-lg p-1.5 text-xs font-bold text-blue-900 focus:ring-1 focus:ring-blue-300">
-                                ${buildSelectOptions(rec.lunch?.[1])}
-                            </select>
+                            ${assigneeControl(dateStr, 'lunch', 1, rec.lunch?.[1], 'blue', true)}
                         </td>
                         <td class="p-2 border-r border-slate-100">
-                            <select onchange="updateAssignee('${dateStr}', 'afterSchool', 0, this.value)" class="w-full border-0 bg-indigo-50/60 rounded-lg p-1.5 text-xs font-bold text-indigo-900 focus:ring-1 focus:ring-indigo-300">
-                                ${buildSelectOptions(rec.afterSchool?.[0])}
-                            </select>
+                            ${assigneeControl(dateStr, 'afterSchool', 0, rec.afterSchool?.[0], 'indigo', true)}
                         </td>
                         <td class="p-2">
-                            <select onchange="updateAssignee('${dateStr}', 'afterSchool', 1, this.value)" class="w-full border-0 bg-indigo-50/60 rounded-lg p-1.5 text-xs font-bold text-indigo-900 focus:ring-1 focus:ring-indigo-300">
-                                ${buildSelectOptions(rec.afterSchool?.[1])}
-                            </select>
+                            ${assigneeControl(dateStr, 'afterSchool', 1, rec.afterSchool?.[1], 'indigo', true)}
                         </td>
                     </tr>
                 `;
@@ -814,6 +1016,11 @@
         }
 
         window.updateAssignee = function(dateStr, type, index, value) {
+            if (!state.editorUnlocked) {
+                render();
+                openEditorPasswordModal();
+                return;
+            }
             const cleanVal = String(value || '').trim();
             
             if (!state.records[dateStr]) {
@@ -859,6 +1066,10 @@
         }
 
         window.deleteRemark = function(dateStr, remarkId) {
+            if (!state.editorUnlocked) {
+                openEditorPasswordModal();
+                return;
+            }
             if (state.records[dateStr] && state.records[dateStr].remarks) {
                 state.records[dateStr].remarks = state.records[dateStr].remarks.filter(r => r.id !== remarkId);
                 saveData(dateStr, state.records[dateStr]).then(() => {
@@ -898,6 +1109,10 @@
         }
 
         window.toggleMembersLock = function() {
+            if (!state.editorUnlocked) {
+                openEditorPasswordModal();
+                return;
+            }
             if (state.membersLocked) {
                 if (!confirm("確定要解除鎖定並允許修改成員姓名嗎？")) return;
                 state.membersLocked = false;
@@ -921,6 +1136,10 @@
 
         // 儲存成員名單 (全方位安全檢查，修復 TypeError 崩潰)
         window.saveMembers = function() {
+            if (!state.editorUnlocked) {
+                openEditorPasswordModal();
+                return;
+            }
             if (state.membersLocked) {
                 alert("名單已鎖定，無法更改姓名。請先解除鎖定。");
                 return;
@@ -943,6 +1162,10 @@
         }
 
         window.resetMembersToDefault = function() {
+            if (!state.editorUnlocked) {
+                openEditorPasswordModal();
+                return;
+            }
             if (state.membersLocked) {
                 alert("名單已鎖定，無法重置。請先解除鎖定。");
                 return;
@@ -984,6 +1207,11 @@
         window.importJSONBackup = function(event) {
             const file = event.target.files[0];
             if (!file) return;
+            if (!state.editorUnlocked) {
+                event.target.value = '';
+                openEditorPasswordModal();
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = function(e) {
